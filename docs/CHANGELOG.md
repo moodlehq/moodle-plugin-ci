@@ -9,6 +9,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
 ## [Unreleased]
+### Fixed
+- Fixed `phpcs` and `phpcbf` commands failing with "Unable to launch a new process" on plugins with many files. The files to check are now passed to PHP_CodeSniffer in a file list instead of on the command line.
 
 ## [4.5.13] - 2026-11-23
 ### Fixed
