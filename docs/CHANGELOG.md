@@ -10,7 +10,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ## [Unreleased]
 ### Fixed
-- Fixed `phpcs` and `phpcbf` commands failing with "Unable to launch a new process" on plugins with many files. The files to check are now passed to PHP_CodeSniffer in a file list instead of on the command line.
+- Fixed `phpcs`, `phpcbf` and `phpdoc` commands failing on plugins with many files, because the list of files was longer than the command line allows. `phpcs` and `phpcbf` now read the files from a file list, and `phpdoc` checks them in batches.
+- Fixed `phpdoc` command leaving `local_moodlecheck` installed in Moodle when the check could not run.
 
 ## [4.5.13] - 2026-11-23
 ### Fixed

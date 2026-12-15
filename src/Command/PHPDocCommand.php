@@ -24,6 +24,12 @@ class PHPDocCommand extends AbstractMoodleCommand
 {
     use ExecuteTrait;
 
+    /**
+     * Longest comma-separated list of files to pass to moodlecheck in one run. The list is a single
+     * command line argument, which Linux limits to 128 KB.
+     */
+    private const MAX_PATHS_LENGTH = 100000;
+
     private Finder $finder;
 
     protected function configure(): void
@@ -47,6 +53,11 @@ class PHPDocCommand extends AbstractMoodleCommand
     {
         $this->outputHeading($output, 'Moodle PHPDoc Checker on %s');
 
+        $files = $this->plugin->getFiles($this->finder);
+        if (count($files) === 0) {
+            return $this->outputSkip($output);
+        }
+
         // We need local_moodlecheck plugin to run this check.
         $pluginlocation  = __DIR__ . '/../../vendor/moodlehq/moodle-local_moodlecheck';
         $plugin          = new MoodlePlugin($pluginlocation);
@@ -57,28 +68,28 @@ class PHPDocCommand extends AbstractMoodleCommand
             $filesystem->mirror($plugin->directory, $directory);
         }
 
-        $files = $this->plugin->getFiles($this->finder);
-        if (count($files) === 0) {
-            return $this->outputSkip($output);
-        }
+        $results = '';
+        try {
+            foreach ($this->getFileBatches($files) as $batch) {
+                $cmd = [
+                    'php',
+                    'local/moodlecheck/cli/moodlecheck.php',
+                    '-p=' . implode(',', $batch),
+                    '-f=text',
+                ];
 
-        $cmd = [
-            'php',
-            'local/moodlecheck/cli/moodlecheck.php',
-            '-p=' . implode(',', $files),
-            '-f=text',
-        ];
-
-        $process = $this->execute->passThroughProcess(new Process($cmd, $this->moodle->getPublicDirectory(), null, null, null));
-
-        if (isset($filesystem)) {
-            // Remove plugin if we added it, so we leave things clean.
-            $filesystem->remove($directory);
+                $process = $this->execute->passThroughProcess(new Process($cmd, $this->moodle->getPublicDirectory(), null, null, null));
+                $results .= $process->getOutput();
+            }
+        } finally {
+            if (isset($filesystem)) {
+                // Remove plugin if we added it, so we leave things clean.
+                $filesystem->remove($directory);
+            }
         }
 
         // moodlecheck.php does not return valid exit status,
         // We have to parse output to see if there are errors and/or warnings.
-        $results        = $process->getOutput();
         $totalProblems  = (int) preg_match_all('~^\\s+Line~m', $results);
         $totalWarnings  = (int) preg_match_all('~\(warning\)$~m', $results);
         $totalErrors    = $totalProblems - $totalWarnings;
@@ -91,5 +102,31 @@ class PHPDocCommand extends AbstractMoodleCommand
 
         // With errors or warnings over the max-warnings threshold, fail the command.
         return ($totalErrors > 0 || ($totalWarnings > $input->getOption('max-warnings'))) ? 1 : 0;
+    }
+
+    /**
+     * Split the files into batches whose comma-separated list is at most MAX_PATHS_LENGTH long.
+     *
+     * @param string[] $files the files to check
+     *
+     * @return string[][] the batches of files
+     */
+    private function getFileBatches(array $files): array
+    {
+        $batches = [];
+        $batch   = [];
+        $length  = 0;
+        foreach ($files as $file) {
+            if (count($batch) > 0 && $length + strlen($file) + 1 > self::MAX_PATHS_LENGTH) {
+                $batches[] = $batch;
+                $batch     = [];
+                $length    = 0;
+            }
+            $batch[] = $file;
+            $length += strlen($file) + 1;
+        }
+        $batches[] = $batch;
+
+        return $batches;
     }
 }
