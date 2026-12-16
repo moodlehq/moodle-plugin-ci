@@ -46,7 +46,7 @@ class GruntCommand extends AbstractMoodleCommand
     {
         parent::initialize($input, $output);
         $this->initializeExecute($output, $this->getHelper('process'));
-        $this->backupDir = $this->backupDir ?? sys_get_temp_dir() . '/moodle-plugin-ci-grunt-backup-' . time();
+        $this->backupDir = $this->backupDir ?? sys_get_temp_dir() . '/moodle-plugin-ci-grunt-backup-' . bin2hex(random_bytes(8));
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
