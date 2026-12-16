@@ -71,6 +71,10 @@ class ParallelCommandTest extends \PHPUnit\Framework\TestCase
         $command->plugin = new DummyMoodlePlugin(__DIR__);
         $processes       = $command->initializeProcesses();
 
+        $this->assertSame(['phplint', 'phpcpd', 'phpmd', 'codechecker', 'validate', 'mustache', 'grunt', 'phpunit', 'behat'], array_keys($processes[1]));
+        $this->assertSame(['jest'], array_keys($processes[2]));
+        $this->assertNotContains('jest', array_keys($processes[1]));
+
         foreach ($processes as $processGroup) {
             $this->assertIsArray($processGroup);
             foreach ($processGroup as $name => $process) {

@@ -59,5 +59,6 @@ script:
   - moodle-plugin-ci savepoints
   - moodle-plugin-ci mustache
   - moodle-plugin-ci grunt
+  - moodle-plugin-ci jest
   - moodle-plugin-ci phpunit --fail-on-warning
   - moodle-plugin-ci behat

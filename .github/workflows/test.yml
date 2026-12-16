@@ -138,6 +138,11 @@ jobs:
       run: |
         make init
         cp -R tests/Fixture/moodle-local_ci ../moodle-local_ci
+        # Moodle 5.2's React build produces different output from the ESM build.
+        if [ "${{ matrix.moodle-branch }}" = 'MOODLE_502_STABLE' ]; then
+          rm -r ../moodle-local_ci/js/esm/build
+          cp -R tests/Fixture/esm-react-build ../moodle-local_ci/js/esm/build
+        fi
         echo $(cd bin; pwd) >> $GITHUB_PATH
         echo $(cd vendor/bin; pwd) >> $GITHUB_PATH
         echo "CI_BUILD_DIR="$(cd ../moodle-local_ci; pwd) >> $GITHUB_ENV
@@ -169,6 +174,7 @@ jobs:
         moodle-plugin-ci savepoints
         moodle-plugin-ci mustache
         moodle-plugin-ci grunt || [[ "$MOODLE_BRANCH" =~ MOODLE_3[0-9]+_STABLE ]] # Fixtures only compatible with Moodle >= 4.0
+        [[ "$MOODLE_BRANCH" =~ ^(main|MOODLE_503_STABLE)$ ]] && moodle-plugin-ci jest
         moodle-plugin-ci phpdoc
         moodle-plugin-ci phpunit --verbose --coverage-text --fail-on-warning
         moodle-plugin-ci behat --profile default
@@ -313,6 +319,7 @@ jobs:
         php build/moodle-plugin-ci.phar savepoints
         php build/moodle-plugin-ci.phar mustache
         php build/moodle-plugin-ci.phar grunt
+        [[ "$MOODLE_BRANCH" =~ ^(main|MOODLE_503_STABLE)$ ]] && php build/moodle-plugin-ci.phar jest
         php build/moodle-plugin-ci.phar phpdoc
         php build/moodle-plugin-ci.phar phpunit --verbose --coverage-text --fail-on-warning
         php build/moodle-plugin-ci.phar behat --profile default

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../src/example.ts"],
+  "sourcesContent": ["export const add = (left: number, right: number): number => left + right;\n"],
+  "mappings": "AAAO,IAAMA,EAAM,CAACC,EAAcC,IAA0BD,EAAOC",
+  "names": ["add", "left", "right"]
+}

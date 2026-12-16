@@ -151,6 +151,18 @@ class ExecuteTest extends \PHPUnit\Framework\TestCase
         $execute->mustRunAll($processes);
     }
 
+    public function testCapture(): void
+    {
+        $output  = new BufferedOutput();
+        $execute = new Execute($output);
+        $process = $execute->capture(new Process(['env']));
+
+        $this->assertTrue($process->isSuccessful());
+        // The output is captured, not streamed.
+        $this->assertSame('', $output->fetch());
+        $this->assertMatchesRegularExpression('/^PATH=\/test\/bin:/m', $process->getOutput());
+    }
+
     public function testPassThrough(): void
     {
         $output  = new BufferedOutput(BufferedOutput::VERBOSITY_VERY_VERBOSE);

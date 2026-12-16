@@ -68,6 +68,31 @@ relevant to your plugin and Moodle version, but you can run specific tasks by
 passing them as options, e.g.: `moodle-plugin-ci grunt -t task1 -t task2` To
 fail on eslint warnings use `--max-lint-warnings 0`
 
+In addition to the classic tasks (`amd`, `yui`, `gherkinlint`, `stylelint`),
+two tasks check the plugin's ESM sources, when it has any:
+
+- `xo` lints the sources with Moodle's XO tooling (`grunt xo`, scoped to the
+  plugin component).
+- `esm` type-checks the sources with `tsc --noEmit` (only the errors in the
+  plugin itself fail the check), then runs the checkout's ESM build
+  (`grunt esm`, or `grunt react` on the branches where the task is named
+  react) and verifies the build output in `js/esm/build` is up to date, the
+  same way as the `amd` task does. The build rewrites every component's
+  output in the checkout, so the other components' outputs are restored
+  afterwards.
+
+These checks use the Moodle checkout's Node dependencies. If XO or ESM tooling
+is missing, the task is skipped silently. Use `-v` to show why. Plugins without
+ESM sources are always skipped silently.
+
+**moodle-plugin-ci jest**
+
+Run the plugin's `js/esm/tests/**/*.test.ts` and `.test.tsx` files using
+Moodle's Jest configuration. Plugins without matching tests are skipped.
+These ESM checks require a Moodle branch with the corresponding tools and
+installed Node dependencies; missing tooling is an error when relevant files
+exist.
+
 **moodle-plugin-ci phpunit**
 
 This step runs the PHPUnit tests of your plugin.  If your plugin has

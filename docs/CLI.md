@@ -15,6 +15,7 @@ title: Moodle Plugin CI Commands
 * [`grunt`](#grunt)
 * [`help`](#help)
 * [`install`](#install)
+* [`jest`](#jest)
 * [`list`](#list)
 * [`mustache`](#mustache)
 * [`parallel`](#parallel)
@@ -679,7 +680,7 @@ The Grunt tasks to run
 * Is value required: yes
 * Is multiple: yes
 * Is negatable: no
-* Default: `array (  0 => 'amd',  1 => 'yui',  2 => 'gherkinlint',  3 => 'stylelint',)`
+* Default: `array (  0 => 'amd',  1 => 'yui',  2 => 'gherkinlint',  3 => 'stylelint',  4 => 'xo',  5 => 'esm',)`
 
 #### `--show-lint-warnings`
 
@@ -1054,6 +1055,99 @@ Node.js version to use for nvm install (this will override one defined in .nvmrc
 * Is multiple: no
 * Is negatable: no
 * Default: `NULL`
+
+#### `--help|-h`
+
+Display help for the given command. When no command is given display help for the list command
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--quiet|-q`
+
+Do not output any message
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--verbose|-v|-vv|-vvv`
+
+Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--version|-V`
+
+Display this application version
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--ansi|--no-ansi`
+
+Force (or disable --no-ansi) ANSI output
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: yes
+* Default: `NULL`
+
+#### `--no-interaction|-n`
+
+Do not ask any interactive question
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+`jest`
+------
+
+Run Jest tests for a plugin
+
+### Usage
+
+* `jest [-m|--moodle MOODLE] [--] <plugin>`
+
+Run Jest tests for a plugin
+
+### Arguments
+
+#### `plugin`
+
+Path to the plugin
+
+* Is required: yes
+* Is array: no
+* Default: `NULL`
+
+### Options
+
+#### `--moodle|-m`
+
+Path to Moodle
+
+* Accept value: yes
+* Is value required: yes
+* Is multiple: no
+* Is negatable: no
+* Default: `'.'`
 
 #### `--help|-h`
 

@@ -171,6 +171,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
+      - name: Jest
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci jest
+
       - name: PHPUnit tests
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpunit
