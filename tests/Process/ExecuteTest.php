@@ -60,6 +60,15 @@ class ExecuteTest extends \PHPUnit\Framework\TestCase
         $this->assertMatchesRegularExpression('/^HOME=/m', $process->getOutput());
     }
 
+    public function testSetNodeEnvPreservesProcessEnvironment(): void
+    {
+        $execute = new Execute();
+        $process = new Process(['env'], null, ['PWD' => '/test/moodle']);
+        $execute->setNodeEnv($process);
+        $this->assertSame('/test/moodle', $process->getEnv()['PWD']);
+        $this->assertArrayHasKey('PATH', $process->getEnv());
+    }
+
     public function testRun(): void
     {
         $execute = new Execute();
