@@ -154,6 +154,10 @@ script:
 # EG: moodle-plugin-ci grunt -t task1 -t task2
 # To fail on eslint warnings use --max-lint-warnings 0
   - moodle-plugin-ci grunt
+# Type-check Moodle ESM sources when this plugin contains TypeScript.
+  - moodle-plugin-ci typescript
+# Run this plugin's ESM Jest tests, if present.
+  - moodle-plugin-ci jest
 # This step runs the PHPUnit tests of your plugin.  If your plugin has
 # PHPUnit tests, then it is highly recommended that you keep this step.
   - moodle-plugin-ci phpunit

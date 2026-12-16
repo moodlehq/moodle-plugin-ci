@@ -10,6 +10,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ## [Unreleased]
 
+### Added
+- Add `typescript` and `jest` commands for Moodle ESM sources and plugin Jest tests.
+
 ## [4.5.13] - 2026-11-23
 ### Fixed
 - Fixed `grunt` command failing to restore the plugin when it contains read-only files, such as `.git` objects.
