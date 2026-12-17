@@ -73,11 +73,11 @@ class CodeFixerCommand extends CodeCheckerCommand
         ]);
 
         // Add the files to process.
-        foreach ($files as $file) {
-            $cmd[] = $file;
-        }
+        $fileList = $this->createFileList($files);
+        $cmd[]    = '--file-list=' . $fileList;
 
         $this->execute->passThroughProcess(new Process($cmd, $this->plugin->directory, null, null, null));
+        $filesystem->remove($fileList);
 
         // If we are running phpcbf within a PHAR, we need to remove the previously copied conf file.
         // @codeCoverageIgnoreStart

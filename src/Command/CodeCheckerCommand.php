@@ -156,11 +156,11 @@ class CodeCheckerCommand extends AbstractPluginCommand
         array_push($cmd, '--runtime-set', 'moodleLicenseRegex', $licenseRegex);
 
         // Add the files to process.
-        foreach ($files as $file) {
-            $cmd[] = $file;
-        }
+        $fileList = $this->createFileList($files);
+        $cmd[]    = '--file-list=' . $fileList;
 
         $process = $this->execute->passThroughProcess(new Process($cmd, $this->plugin->directory, null, null, null));
+        $filesystem->remove($fileList);
 
         // If we are running phpcs within a PHAR, we need to remove the previously copied conf file.
         // @codeCoverageIgnoreStart
@@ -196,5 +196,20 @@ class CodeCheckerCommand extends AbstractPluginCommand
 
         // With errors or warnings over the max-warnings threshold, fail the command.
         return ($totalErrors > 0 || ($totalWarnings > $input->getOption('max-warnings'))) ? 1 : 0;
+    }
+
+    /**
+     * Write the files to process into a temporary file, one per line, for the --file-list option.
+     *
+     * @param string[] $files the files to process
+     *
+     * @return string the path of the temporary file
+     */
+    protected function createFileList(array $files): string
+    {
+        $fileList = sys_get_temp_dir() . '/moodle-plugin-ci-code-checker-files-' . uniqid();
+        (new Filesystem())->dumpFile($fileList, implode("\n", $files) . "\n");
+
+        return $fileList;
     }
 }
