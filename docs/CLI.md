@@ -679,7 +679,7 @@ The Grunt tasks to run
 * Is value required: yes
 * Is multiple: yes
 * Is negatable: no
-* Default: `array (  0 => 'amd',  1 => 'yui',  2 => 'gherkinlint',  3 => 'stylelint',)`
+* Default: `array (  0 => 'amd',  1 => 'yui',  2 => 'gherkinlint',  3 => 'stylelint',  4 => 'xo',)`
 
 #### `--show-lint-warnings`
 

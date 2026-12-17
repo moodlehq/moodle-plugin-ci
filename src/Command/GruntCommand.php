@@ -33,7 +33,7 @@ class GruntCommand extends AbstractMoodleCommand
     {
         parent::configure();
 
-        $tasks = ['amd', 'yui', 'gherkinlint', 'stylelint'];
+        $tasks = ['amd', 'yui', 'gherkinlint', 'stylelint', 'xo'];
 
         $this->setName('grunt')
             ->setDescription('Run Grunt task on a plugin')
@@ -58,43 +58,59 @@ class GruntCommand extends AbstractMoodleCommand
         $files = new Filesystem();
         $tasks = $input->getOption('tasks');
 
-        foreach ($tasks as $taskName) {
-            $task = $this->toGruntTask($taskName);
-            if ($task === null) {
-                continue; // Means plugin lacks requirements or Moodle does.
+        try {
+            foreach ($tasks as $taskName) {
+                $task = $this->toGruntTask($taskName);
+                if ($task === null) {
+                    if ($taskName === 'xo') {
+                        $output->writeln('<info>No ESM TypeScript sources to lint, skipping XO.</info>');
+                    }
+                    continue; // Means plugin lacks requirements or Moodle does.
+                }
+
+                $cmd = [
+                    'npx', 'grunt',
+                    $task->taskName,
+                ];
+
+                if ($taskName === 'xo') {
+                    if (!is_file($this->moodle->directory . '/.grunt/tasks/xo.js')) {
+                        $output->writeln('<comment>Warning: Moodle XO tooling is unavailable because .grunt/tasks/xo.js is missing; skipping XO.</comment>');
+                        continue;
+                    }
+
+                    $this->requireEsmTools(['Gruntfile.js', '.grunt/tasks/xo.js', 'node_modules/.bin/grunt', 'node_modules/.bin/xo']);
+                    $cmd = ['npx', '--no-install', 'grunt', 'xo', '--root=' . $this->verifyEsmComponent()];
+                } else {
+                    if ($input->getOption('show-lint-warnings')) {
+                        $cmd[] = '--show-lint-warnings';
+                    }
+
+                    if (strlen($input->getOption('max-lint-warnings'))) {
+                        $cmd[] = '--max-lint-warnings=' . ((int) $input->getOption('max-lint-warnings'));
+                    }
+                }
+
+                // Remove build directory, so we can detect files that should be deleted.
+                if (!empty($task->buildDirectory)) {
+                    $files->remove($this->plugin->directory . '/' . $task->buildDirectory);
+                }
+
+                $env     = $taskName === 'xo' ? ['PWD' => $this->moodle->directory] : null;
+                $process = $this->execute->passThroughProcess(new Process($cmd, $task->workingDirectory, $env, null, null));
+
+                if (!$process->isSuccessful()) {
+                    $code = 1;
+                }
             }
 
-            $cmd = [
-                'npx', 'grunt',
-                $task->taskName,
-            ];
-
-            if ($input->getOption('show-lint-warnings')) {
-                $cmd[] = '--show-lint-warnings';
+            if ($code === 0) {
+                $code = $this->validatePluginFiles($output);
             }
-
-            if (strlen($input->getOption('max-lint-warnings'))) {
-                $cmd[] = '--max-lint-warnings=' . ((int) $input->getOption('max-lint-warnings'));
-            }
-
-            // Remove build directory, so we can detect files that should be deleted.
-            if (!empty($task->buildDirectory)) {
-                $files->remove($this->plugin->directory . '/' . $task->buildDirectory);
-            }
-
-            $process = $this->execute->passThroughProcess(new Process($cmd, $task->workingDirectory, null, null, null));
-
-            if (!$process->isSuccessful()) {
-                $code = 1;
-            }
+        } finally {
+            $this->restorePlugin();
+            $files->remove($this->backupDir);
         }
-
-        if ($code === 0) {
-            $code = $this->validatePluginFiles($output);
-        }
-
-        $this->restorePlugin();
-        (new Filesystem())->remove($this->backupDir);
 
         return $code;
     }
@@ -204,8 +220,93 @@ class GruntCommand extends AbstractMoodleCommand
                 return $this->plugin->hasFilesWithName('*.css') ? $defaultTaskPluginDir : null;
             case 'stylelint:scss':
                 return $this->plugin->hasFilesWithName('*.scss') ? $defaultTaskPluginDir : null;
+            case 'xo':
+                return $this->esmFiles('src', '/\.tsx?$/') ? new GruntTaskModel($task, $this->moodle->directory) : null;
             default:
                 return $defaultTask;
         }
+    }
+
+    /**
+     * Find the plugin's ESM source files matching the given name pattern.
+     *
+     * @param string $directory Directory inside the plugin's js/esm folder
+     * @param string $pattern   File name pattern
+     *
+     * @return string[]
+     */
+    private function esmFiles(string $directory, string $pattern): array
+    {
+        $directory = $this->plugin->directory . '/js/esm/' . $directory;
+        if (!is_dir($directory)) {
+            return [];
+        }
+
+        $files = [];
+        foreach (Finder::create()->files()->in($directory)->name($pattern)->sortByName() as $file) {
+            $files[] = $file->getPathname();
+        }
+
+        return $files;
+    }
+
+    /**
+     * Fail early when the Moodle checkout lacks the ESM tooling a task needs.
+     *
+     * @param string[] $paths Paths relative to the Moodle directory
+     */
+    private function requireEsmTools(array $paths): void
+    {
+        foreach ($paths as $path) {
+            if (!is_file($this->moodle->directory . '/' . $path)) {
+                throw new \RuntimeException(sprintf('Moodle ESM tooling is unavailable: %s is missing. Use a supported Moodle branch and install its npm dependencies.', $path));
+            }
+        }
+    }
+
+    /**
+     * Return the plugin's path relative to the Moodle checkout.
+     *
+     * @return string
+     */
+    private function esmComponentPath(): string
+    {
+        $moodle = realpath($this->moodle->directory);
+        $plugin = realpath($this->plugin->directory);
+        if ($moodle === false || $plugin === false || strpos($plugin, $moodle . DIRECTORY_SEPARATOR) !== 0) {
+            throw new \RuntimeException('The plugin must be installed inside the selected Moodle checkout for ESM checks.');
+        }
+
+        return rtrim((new Filesystem())->makePathRelative($plugin, $moodle), '/\\');
+    }
+
+    /**
+     * Verify the plugin is registered as an ESM component and return its relative path.
+     *
+     * @return string
+     */
+    private function verifyEsmComponent(): string
+    {
+        $this->requireEsmTools(['.grunt/components.js']);
+        $path   = $this->esmComponentPath();
+        $script = <<<'JS'
+const components = require('./.grunt/components.js').fetchComponentData().components;
+if (components[process.argv[1].replace(/\\/g, '/')] !== process.argv[2]) {
+    console.error('The plugin is not registered at its expected Moodle component path: ' + process.argv[1]);
+    process.exit(1);
+}
+JS;
+        $process = $this->execute->passThroughProcess(new Process(
+            ['node', '-e', $script, $path, $this->plugin->getComponent()],
+            $this->moodle->directory,
+            ['PWD' => $this->moodle->directory],
+            null,
+            null
+        ));
+        if (!$process->isSuccessful()) {
+            throw new \RuntimeException('Could not verify the plugin component in Moodle.');
+        }
+
+        return $path;
     }
 }

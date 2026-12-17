@@ -68,6 +68,10 @@ relevant to your plugin and Moodle version, but you can run specific tasks by
 passing them as options, e.g.: `moodle-plugin-ci grunt -t task1 -t task2` To
 fail on eslint warnings use `--max-lint-warnings 0`
 
+For plugins with `js/esm/src` TypeScript files, this also runs Moodle's XO
+lint task. XO uses Moodle's own warning policy; `--max-lint-warnings` does not
+change it. This does not verify that `js/esm/build` is current.
+
 **moodle-plugin-ci phpunit**
 
 This step runs the PHPUnit tests of your plugin.  If your plugin has
