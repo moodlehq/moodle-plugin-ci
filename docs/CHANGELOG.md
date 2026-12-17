@@ -9,6 +9,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
 ## [Unreleased]
+### Added
+- Run Moodle's XO lint for plugin ESM TypeScript sources as part of `grunt`.
 
 ## [4.5.13] - 2026-11-23
 ### Fixed

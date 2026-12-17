@@ -14,6 +14,7 @@ namespace MoodlePluginCI\Tests\Command;
 
 use MoodlePluginCI\Command\GruntCommand;
 use MoodlePluginCI\Model\GruntTaskModel;
+use MoodlePluginCI\Process\Execute;
 use MoodlePluginCI\Tests\Fake\Bridge\DummyMoodle;
 use MoodlePluginCI\Tests\Fake\Bridge\DummyMoodlePlugin;
 use MoodlePluginCI\Tests\Fake\Process\DummyExecute;
@@ -21,6 +22,7 @@ use MoodlePluginCI\Tests\MoodleTestCase;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Process\Process;
 
 class GruntCommandTest extends MoodleTestCase
 {
@@ -58,6 +60,78 @@ class GruntCommandTest extends MoodleTestCase
     {
         $commandTester = $this->executeCommand();
         $this->assertSame(0, $commandTester->getStatusCode());
+    }
+
+    public function testGruntRunsXoForNestedSourceWithComponentRoot(): void
+    {
+        $this->esmTools();
+        $this->fs->dumpFile($this->pluginDir . '/js/esm/src/nested/component.tsx', '');
+        $this->fs->touch($this->pluginDir . '/Gruntfile.js');
+        $execute = new GruntTestExecute();
+        $tester  = $this->runGruntCommand($execute, [
+            '--tasks'             => ['xo'],
+            '--max-lint-warnings' => '0',
+        ]);
+
+        $this->assertSame(0, $tester->getStatusCode());
+        $this->assertCount(2, $execute->processes);
+        $process = $execute->processes[1];
+        $this->assertSame($this->moodleDir, $process->getWorkingDirectory());
+        $this->assertSame($this->moodleDir, $process->getEnv()['PWD']);
+        $this->assertStringContainsString("'xo' '--root=local/ci'", $process->getCommandLine());
+        $this->assertStringNotContainsString('max-lint-warnings', $process->getCommandLine());
+    }
+
+    public function testGruntSkipsXoWithoutEsmSources(): void
+    {
+        $execute = new GruntTestExecute();
+        $tester  = $this->runGruntCommand($execute, ['--tasks' => ['xo']]);
+
+        $this->assertSame(0, $tester->getStatusCode());
+        $this->assertStringContainsString('No ESM TypeScript sources to lint, skipping XO.', $tester->getDisplay());
+        $this->assertCount(0, $execute->processes);
+    }
+
+    public function testGruntWarnsAndSkipsXoWhenMoodleTaskIsMissing(): void
+    {
+        $this->esmTools();
+        $this->fs->remove($this->moodleDir . '/.grunt/tasks/xo.js');
+        $this->fs->dumpFile($this->pluginDir . '/js/esm/src/example.ts', '');
+        $execute = new GruntTestExecute();
+        $tester  = $this->runGruntCommand($execute, ['--tasks' => ['xo']]);
+
+        $this->assertSame(0, $tester->getStatusCode());
+        $this->assertStringContainsString('Warning: Moodle XO tooling is unavailable', $tester->getDisplay());
+        $this->assertStringContainsString('.grunt/tasks/xo.js is missing; skipping XO.', $tester->getDisplay());
+        $this->assertCount(0, $execute->processes);
+    }
+
+    public function testGruntRestoresPluginWhenRequiredGruntToolIsMissing(): void
+    {
+        $this->fs->dumpFile($this->pluginDir . '/js/esm/src/example.ts', 'original');
+        $this->fs->mkdir($this->moodleDir . '/.grunt/tasks');
+        $this->fs->touch($this->moodleDir . '/.grunt/tasks/xo.js');
+        $execute = new GruntTestExecute();
+        try {
+            $this->runGruntCommand($execute, ['--tasks' => ['xo']]);
+            $this->fail('Missing XO tooling should fail');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('Moodle ESM tooling is unavailable', $exception->getMessage());
+        }
+        $this->assertSame('original', file_get_contents($this->pluginDir . '/js/esm/src/example.ts'));
+        $this->assertDirectoryDoesNotExist($this->tempDir . '/backup');
+    }
+
+    public function testGruntPropagatesXoFailure(): void
+    {
+        $this->esmTools();
+        $this->fs->dumpFile($this->pluginDir . '/js/esm/src/example.ts', 'original');
+        $execute          = new GruntTestExecute();
+        $execute->failAt  = 2;
+        $tester           = $this->runGruntCommand($execute, ['--tasks' => ['xo']]);
+
+        $this->assertSame(1, $tester->getStatusCode());
+        $this->assertSame('original', file_get_contents($this->pluginDir . '/js/esm/src/example.ts'));
     }
 
     public function testToGruntTaskWithAMD(): void
@@ -197,6 +271,24 @@ class GruntCommandTest extends MoodleTestCase
         $this->assertSame($this->pluginDir, $task->workingDirectory);
     }
 
+    public function testToGruntTaskWithXo(): void
+    {
+        $command = $this->newCommand();
+
+        $this->assertNull($command->toGruntTask('xo'));
+
+        $this->fs->dumpFile($this->pluginDir . '/js/esm/src/example.ts', '');
+
+        $task = $command->toGruntTask('xo');
+        $this->assertInstanceOf(GruntTaskModel::class, $task);
+        $this->assertSame('xo', $task->taskName);
+        $this->assertSame('', $task->buildDirectory);
+        $this->assertSame($this->moodleDir, $task->workingDirectory);
+
+        $this->fs->remove($this->pluginDir . '/js');
+        $this->assertNull($command->toGruntTask('xo'));
+    }
+
     public function testValidatePluginFiles(): void
     {
         $command = $this->newCommand();
@@ -268,5 +360,64 @@ class GruntCommandTest extends MoodleTestCase
         $command->restorePlugin();
 
         $this->assertSame('original', file_get_contents($file));
+    }
+
+    /**
+     * Create the dummy ESM tooling files the XO task expects in the Moodle checkout.
+     */
+    private function esmTools(): void
+    {
+        foreach ([
+            'Gruntfile.js', '.grunt/components.js', '.grunt/tasks/xo.js',
+            'node_modules/.bin/grunt', 'node_modules/.bin/xo',
+        ] as $path) {
+            $this->fs->dumpFile($this->moodleDir . '/' . $path, '');
+        }
+    }
+
+    /**
+     * Run the grunt command with a test double recording every executed process.
+     *
+     * @param GruntTestExecute $execute The test double recording the executed processes
+     * @param array            $options Extra command options
+     *
+     * @return CommandTester
+     */
+    private function runGruntCommand(GruntTestExecute $execute, array $options = []): CommandTester
+    {
+        $command            = new GruntCommand();
+        $command->moodle    = new DummyMoodle($this->moodleDir);
+        $command->plugin    = new DummyMoodlePlugin($this->pluginDir);
+        $command->execute   = $execute;
+        $command->backupDir = $this->tempDir . '/backup';
+
+        $application = new Application();
+        $application->add($command);
+        $commandTester = new CommandTester($application->find('grunt'));
+        $commandTester->execute(array_merge([
+            'plugin'   => $this->pluginDir,
+            '--moodle' => $this->moodleDir,
+        ], $options));
+
+        return $commandTester;
+    }
+}
+
+class GruntTestExecute extends Execute
+{
+    /** @var Process[] */
+    public array $processes = [];
+    public int $failAt      = 0;
+
+    public function passThroughProcess(Process $process): Process
+    {
+        $this->processes[] = $process;
+
+        $result = \Mockery::mock(Process::class);
+        $result->shouldReceive('isSuccessful')->andReturn(count($this->processes) !== $this->failAt);
+        $result->shouldReceive('getOutput')->andReturn('');
+        $result->shouldReceive('getErrorOutput')->andReturn('');
+
+        return $result;
     }
 }
