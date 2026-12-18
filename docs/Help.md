@@ -68,6 +68,22 @@ relevant to your plugin and Moodle version, but you can run specific tasks by
 passing them as options, e.g.: `moodle-plugin-ci grunt -t task1 -t task2` To
 fail on eslint warnings use `--max-lint-warnings 0`
 
+**moodle-plugin-ci typescript**
+
+This step checks the TypeScript files of the plugin for type errors.
+It runs `tsc --noEmit` against the plugin's `js/esm/src` sources.
+If the plugin has no TypeScript files, the check is skipped. Only
+errors in the plugin itself fail the check. Use `--show-all-errors`
+to also display pre-existing errors in the rest of the Moodle checkout.
+
+**moodle-plugin-ci jest**
+
+Run the plugin's `js/esm/tests/**/*.test.ts` and `.test.tsx` files using
+Moodle's Jest configuration. Plugins without matching tests are skipped.
+These ESM checks require a Moodle branch with the corresponding tools and
+installed Node dependencies; missing tooling is an error when relevant files
+exist.
+
 **moodle-plugin-ci phpunit**
 
 This step runs the PHPUnit tests of your plugin.  If your plugin has

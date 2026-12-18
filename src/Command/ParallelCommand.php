@@ -84,6 +84,12 @@ class ParallelCommand extends AbstractMoodleCommand
                 'phpunit'     => new Process(array_merge($bin, ['phpunit', '--ansi', '-m', $moodle, $plugin])),
                 'behat'       => new Process(array_merge($bin, ['behat', '--ansi', '-m', $moodle, $plugin])),
             ],
+            [
+                'typescript'  => new Process(array_merge($bin, ['typescript', '--ansi', '-m', $moodle, $plugin])),
+            ],
+            [
+                'jest'        => new Process(array_merge($bin, ['jest', '--ansi', '-m', $moodle, $plugin])),
+            ],
         ];
     }
 
