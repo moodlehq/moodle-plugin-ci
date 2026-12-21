@@ -166,6 +166,10 @@ jobs:
         moodle-plugin-ci phpcs --max-warnings 0
         moodle-plugin-ci phpcbf
         moodle-plugin-ci validate
+        moodle-plugin-ci version
+        moodle-plugin-ci version --reference-plugin-dir tests/Fixture/version-reference --version-policy latest
+        # The same version as the reference must fail the increase check.
+        ! moodle-plugin-ci version --reference-plugin-dir tests/Fixture/moodle-local_ci --version-policy latest
         moodle-plugin-ci savepoints
         moodle-plugin-ci mustache
         moodle-plugin-ci grunt || [[ "$MOODLE_BRANCH" =~ MOODLE_3[0-9]+_STABLE ]] # Fixtures only compatible with Moodle >= 4.0
