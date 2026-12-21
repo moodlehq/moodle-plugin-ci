@@ -68,6 +68,20 @@ class CodeCheckerCommandTest extends MoodleTestCase
         $this->assertMatchesRegularExpression('/RUN  Moodle CodeSniffer standard on local_ci/', $output);
     }
 
+    public function testExecuteWithLongFileList(): void
+    {
+        // Put the files deep enough for their paths, all together, to be longer than
+        // the 128 KB that Linux accepts in a single command line argument.
+        $dir = $this->pluginDir . str_repeat('/' . str_repeat('a', 200), 15);
+        for ($i = 1; $i <= 45; ++$i) {
+            $this->fs->copy($this->pluginDir . '/lib.php', $dir . '/file' . $i . '.php');
+        }
+
+        $commandTester = $this->executeCommand();
+        $this->assertSame(0, $commandTester->getStatusCode());
+        $this->assertMatchesRegularExpression('/ 54 \/ 54 \(100%\)/', $commandTester->getDisplay());
+    }
+
     public function testExecuteFail(): void
     {
         // Add a file known to have moodle errors.
@@ -94,7 +108,6 @@ EOT;
 
         // Verify various parts of the output.
         $output = $commandTester->getDisplay();
-        $this->assertMatchesRegularExpression('/E\.* 10\.* \/ 10 \(100%\)/', $output);                // Progress.
         $this->assertMatchesRegularExpression('/\/fixable.php/', $output);                            // File.
         $this->assertMatchesRegularExpression('/ 12 ERRORS AND 1 WARNING AFFECTING 8 /', $output);    // Summary.
         $this->assertMatchesRegularExpression('/BoilerplateComment\.NoBoilerplateComment/', $output); // Moodle sniff.

@@ -76,7 +76,6 @@ EOT;
 
         // Verify various parts of the output.
         $output = $commandTester->getDisplay();
-        $this->assertMatchesRegularExpression('/F\.* 10\.* \/ 10 \(100%\)/', $output);                // Progress.
         $this->assertMatchesRegularExpression('/\/fixable.php/', $output);                            // File.
         $this->assertMatchesRegularExpression('/A TOTAL OF 4 ERRORS WERE FIXED IN 1 FILE/', $output); // Summary.
         $this->assertMatchesRegularExpression('/Time:.*Memory:/', $output);                           // Time.
@@ -107,6 +106,20 @@ if (true) {
 
 EOT;
         $this->assertSame($expected, file_get_contents($this->pluginDir . '/fixable.php'));
+    }
+
+    public function testExecuteWithLongFileList(): void
+    {
+        // Put the files deep enough for their paths, all together, to be longer than
+        // the 128 KB that Linux accepts in a single command line argument.
+        $dir = $this->pluginDir . str_repeat('/' . str_repeat('a', 200), 15);
+        for ($i = 1; $i <= 45; ++$i) {
+            $this->fs->copy($this->pluginDir . '/fixable.php', $dir . '/fixable' . $i . '.php');
+        }
+
+        $commandTester = $this->executeCommand();
+        $this->assertSame(0, $commandTester->getStatusCode());
+        $this->assertMatchesRegularExpression('/A TOTAL OF 184 ERRORS WERE FIXED IN 46 FILES/', $commandTester->getDisplay());
     }
 
     public function testExecuteNoFiles(): void

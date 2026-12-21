@@ -9,6 +9,22 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
 ## [Unreleased]
+### Fixed
+- Fixed `phpcs`, `phpcbf` and `phpdoc` commands failing on plugins with many files, because the list of files was longer than the command line allows. `phpcs` and `phpcbf` now read the files from a file list, and `phpdoc` checks them in batches.
+- Fixed `phpdoc` command leaving `local_moodlecheck` installed in Moodle when the check could not run.
+
+## [4.5.13] - 2026-11-23
+### Fixed
+- Fixed `grunt` command failing to restore the plugin when it contains read-only files, such as `.git` objects.
+
+## [4.5.12] - 2026-11-22
+### Changed
+- Updated project dependencies to [moodle-cs v3.9.2](https://github.com/moodlehq/moodle-cs).
+
+### Added
+- New `--colourmode` option added to the `behat` command, to run Behat in a given colour mode (e.g. `--colourmode=dark`) for themes which support colour modes, like Boost from Moodle 5.3 onwards.
+- New `--coverage-cobertura` option added to `phpunit` command to create a Cobertura code coverage XML file (`cobertura.xml`).
+- New `--log-junit` option added to `phpunit` command to create a JUnit XML test report (`junit.xml`).
 
 ## [4.5.11] - 2026-08-07
 ### Changed
@@ -804,7 +820,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - `moodle-plugin-ci shifter` command.  Run YUI Shifter on plugin YUI modules.
 - `moodle-plugin-ci csslint` command.  Lints the CSS files in the plugin.
 
-[Unreleased]: https://github.com/moodlehq/moodle-plugin-ci/compare/4.5.11...main
+[Unreleased]: https://github.com/moodlehq/moodle-plugin-ci/compare/4.5.13...main
+[4.5.13]: https://github.com/moodlehq/moodle-plugin-ci/compare/4.5.12...4.5.13
+[4.5.12]: https://github.com/moodlehq/moodle-plugin-ci/compare/4.5.11...4.5.12
 [4.5.11]: https://github.com/moodlehq/moodle-plugin-ci/compare/4.5.10...4.5.11
 [4.5.10]: https://github.com/moodlehq/moodle-plugin-ci/compare/4.5.9...4.5.10
 [4.5.9]: https://github.com/moodlehq/moodle-plugin-ci/compare/4.5.8...4.5.9
