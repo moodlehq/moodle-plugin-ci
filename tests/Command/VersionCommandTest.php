@@ -42,7 +42,7 @@ class VersionCommandTest extends FilesystemTestCase
         return $commandTester;
     }
 
-    // A new plugin with no baseline dir passes.
+    // A new plugin with no reference plugin dir passes.
     public function testNewPluginPasses(): void
     {
         $commandTester = $this->execute(['plugin' => $this->plugin(2022060100)]);
@@ -50,66 +50,66 @@ class VersionCommandTest extends FilesystemTestCase
         $this->assertSame(0, $commandTester->getStatusCode());
     }
 
-    // A version higher than the baseline passes.
-    public function testIncreaseFromBaselineDirPasses(): void
+    // A version higher than the reference passes.
+    public function testIncreaseFromReferencePluginDirPasses(): void
     {
         $this->versionFile('base', "\$plugin->version = 2022060100;\n");
 
         $commandTester = $this->execute([
-            'plugin'           => $this->plugin(2022060101),
-            '--baseline-dir'   => $this->tempDir . '/base',
-            '--version-policy' => 'latest',
+            'plugin'                => $this->plugin(2022060101),
+            '--reference-plugin-dir' => $this->tempDir . '/base',
+            '--version-policy'      => 'latest',
         ]);
 
         $this->assertSame(0, $commandTester->getStatusCode());
     }
 
-    // A version equal to the baseline fails with the baseline message.
-    public function testNoIncreaseFromBaselineDirFails(): void
+    // A version equal to the reference fails with the reference message.
+    public function testNoIncreaseFromReferencePluginDirFails(): void
     {
         $this->versionFile('base', "\$plugin->version = 2022060101;\n");
 
         $commandTester = $this->execute([
-            'plugin'           => $this->plugin(2022060101),
-            '--baseline-dir'   => $this->tempDir . '/base',
-            '--version-policy' => 'latest',
+            'plugin'                => $this->plugin(2022060101),
+            '--reference-plugin-dir' => $this->tempDir . '/base',
+            '--version-policy'      => 'latest',
         ]);
 
         $this->assertSame(1, $commandTester->getStatusCode());
-        $this->assertStringContainsString('baseline 2022060101 - $plugin->version is not higher than the baseline', $commandTester->getDisplay());
+        $this->assertStringContainsString('reference 2022060101 - $plugin->version is not higher than the reference', $commandTester->getDisplay());
     }
 
-    // A trailing slash on --baseline-dir is accepted.
-    public function testTrailingSlashOnBaselineDirIsAccepted(): void
+    // A trailing slash on --reference-plugin-dir is accepted.
+    public function testTrailingSlashOnReferencePluginDirIsAccepted(): void
     {
         $this->versionFile('base', "\$plugin->version = 2022060100;\n");
 
         $commandTester = $this->execute([
-            'plugin'           => $this->plugin(2022060101),
-            '--baseline-dir'   => $this->tempDir . '/base/',
-            '--version-policy' => 'latest',
+            'plugin'                => $this->plugin(2022060101),
+            '--reference-plugin-dir' => $this->tempDir . '/base/',
+            '--version-policy'      => 'latest',
         ]);
 
         $this->assertSame(0, $commandTester->getStatusCode());
     }
 
-    // A baseline dir without a version.php throws.
-    public function testBaselineDirWithoutVersionFileThrows(): void
+    // A reference plugin dir without a version.php throws.
+    public function testReferencePluginDirWithoutVersionFileThrows(): void
     {
         $this->fs->mkdir($this->tempDir . '/base');
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('--baseline-dir has no version.php');
+        $this->expectExceptionMessage('--reference-plugin-dir has no version.php');
 
         $this->execute([
-            'plugin'           => $this->plugin(2022060101),
-            '--baseline-dir'   => $this->tempDir . '/base',
-            '--version-policy' => 'latest',
+            'plugin'                => $this->plugin(2022060101),
+            '--reference-plugin-dir' => $this->tempDir . '/base',
+            '--version-policy'      => 'latest',
         ]);
     }
 
-    // A baseline version that is not an integer literal throws.
-    public function testBaselineVersionMustBeIntegerLiteralThrows(): void
+    // A reference version that is not an integer literal throws.
+    public function testReferenceVersionMustBeIntegerLiteralThrows(): void
     {
         $this->versionFile('base', "\$plugin->version = '2022060100';\n");
 
@@ -117,14 +117,14 @@ class VersionCommandTest extends FilesystemTestCase
         $this->expectExceptionMessage('must be an integer literal');
 
         $this->execute([
-            'plugin'           => $this->plugin(2022060101),
-            '--baseline-dir'   => $this->tempDir . '/base',
-            '--version-policy' => 'latest',
+            'plugin'                => $this->plugin(2022060101),
+            '--reference-plugin-dir' => $this->tempDir . '/base',
+            '--version-policy'      => 'latest',
         ]);
     }
 
-    // --baseline-dir without --version-policy throws.
-    public function testBaselineDirWithoutPolicyThrows(): void
+    // --reference-plugin-dir without --version-policy throws.
+    public function testReferencePluginDirWithoutPolicyThrows(): void
     {
         $this->versionFile('base', "\$plugin->version = 2022060100;\n");
 
@@ -132,13 +132,13 @@ class VersionCommandTest extends FilesystemTestCase
         $this->expectExceptionMessage('must be given together');
 
         $this->execute([
-            'plugin'         => $this->plugin(2022060101),
-            '--baseline-dir' => $this->tempDir . '/base',
+            'plugin'                => $this->plugin(2022060101),
+            '--reference-plugin-dir' => $this->tempDir . '/base',
         ]);
     }
 
-    // --version-policy without --baseline-dir throws.
-    public function testPolicyWithoutBaselineDirThrows(): void
+    // --version-policy without --reference-plugin-dir throws.
+    public function testPolicyWithoutReferencePluginDirThrows(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('must be given together');
@@ -158,8 +158,8 @@ class VersionCommandTest extends FilesystemTestCase
         $this->expectExceptionMessage('must be "latest" or "frozen"');
 
         $this->execute([
-            'plugin'           => $this->plugin(2022060101),
-            '--baseline-dir'   => $this->tempDir . '/base',
+            'plugin'                => $this->plugin(2022060101),
+            '--reference-plugin-dir' => $this->tempDir . '/base',
             '--version-policy' => 'bogus',
         ]);
     }

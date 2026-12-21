@@ -3,7 +3,7 @@ layout: page
 title: Version checks
 ---
 
-The `version` command checks a plugin's `version.php` without needing a Moodle install. It validates the documented properties, and when a baseline is given, it checks that the plugin version increases according to a version policy.
+The `version` command checks a plugin's `version.php` without needing a Moodle install. It validates the documented properties, and when a reference plugin is given, it checks that the plugin version increases according to a version policy.
 
 The command looks up the Moodle branch catalogue from the Moodle updates API, so it needs internet access.
 
@@ -19,7 +19,7 @@ This checks properties such as `$plugin->version` (YYYYMMDDXX form, not in the f
 
 ## Checking the version increase
 
-To check that the version increases, pass the base branch's `version.php` with `--baseline-dir` and choose a `--version-policy`. Both options must be given together.
+To check that the version increases, pass a copy of the plugin to compare against with `--reference-plugin-dir`, and choose a `--version-policy`. Both options must be given together. The reference is usually the previous release on the same branch.
 
 * `latest`: for the branch that carries the newest version. The version must increase. Moving to a new date is recommended. Multiple changes on the same day can increment the last 2 digits.
 * `frozen`: for older maintained branches. The date must stay the same, and only the last two digits may increase. This stops frozen branches overtaking the latest branch's version number.

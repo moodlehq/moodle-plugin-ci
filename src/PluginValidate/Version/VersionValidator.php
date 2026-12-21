@@ -63,7 +63,7 @@ class VersionValidator
     {
         $messages = [];
         if ($baseline !== null && !in_array($policy, [self::POLICY_LATEST, self::POLICY_FROZEN], true)) {
-            throw new \InvalidArgumentException('Policy must be "latest" or "frozen" when a baseline is given.');
+            throw new \InvalidArgumentException('Policy must be "latest" or "frozen" when a reference is given.');
         }
 
         if (!is_file($path)) {
@@ -339,15 +339,15 @@ class VersionValidator
     }
 
     /**
-     * Check the proposed version against the baseline from the base branch.
+     * Check the proposed version against the reference plugin's version.
      */
     private function checkBaseline(array &$messages, int $baseline, string $policy, int $version): void
     {
-        $prefix = sprintf('policy %s: found version %d, baseline %d -', $policy, $version, $baseline);
+        $prefix = sprintf('policy %s: found version %d, reference %d -', $policy, $version, $baseline);
 
         if ($version <= $baseline) {
             $this->addError($messages, sprintf(
-                '%s $plugin->version is not higher than the baseline, so it must increase',
+                '%s $plugin->version is not higher than the reference, so it must increase',
                 $prefix
             ));
 

@@ -2465,9 +2465,9 @@ Check version.php values without a Moodle install
 
 ### Usage
 
-* `version [--baseline-dir BASELINE-DIR] [--version-policy VERSION-POLICY] [--] <plugin>`
+* `version [--reference-plugin-dir REFERENCE-PLUGIN-DIR] [--version-policy VERSION-POLICY] [--] <plugin>`
 
-Checks the documented properties of version.php statically. When --baseline-dir is given, the plugin version must also increase relative to the version.php in that directory, according to --version-policy.
+Checks the documented properties of version.php statically. When --reference-plugin-dir is given, the plugin version must also increase relative to the version.php in that directory, according to --version-policy.
 
 ### Arguments
 
@@ -2481,9 +2481,9 @@ Path to the plugin
 
 ### Options
 
-#### `--baseline-dir`
+#### `--reference-plugin-dir`
 
-Copy of the previous release or version of the plugin; its version.php is the baseline the plugin version must increase from. Omit for a new plugin.
+Copy of the plugin to compare the version against. Its version.php is the reference the plugin version must increase from. This is usually the previous release on the same branch, but can be a copy from another branch, such as the latest branch when checking a frozen branch. Omit for a new plugin.
 
 * Accept value: yes
 * Is value required: yes
@@ -2493,7 +2493,7 @@ Copy of the previous release or version of the plugin; its version.php is the ba
 
 #### `--version-policy`
 
-Either "latest" or "frozen"; required with --baseline-dir. This is used when multiple branches or versions of a plugin are maintained. The "latest" policy is used on the latest branch/version and enforces that the date must increase. The "frozen" policy is used on all other branches, and enforces that only minor version bumps occur. This stops the older "frozen" branches from overtaking the "latest" branch's version number which can cause issues when upgrading. 
+Either "latest" or "frozen"; required with --reference-plugin-dir. This is used when multiple branches or versions of a plugin are maintained. The "latest" policy is used on the latest branch/version and enforces that the date must increase. The "frozen" policy is used on all other branches, and enforces that only minor version bumps occur. This stops the older "frozen" branches from overtaking the "latest" branch's version number which can cause issues when upgrading.
 
 * Accept value: yes
 * Is value required: yes
