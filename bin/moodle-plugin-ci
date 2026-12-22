@@ -26,6 +26,7 @@ use MoodlePluginCI\Command\ParallelCommand;
 use MoodlePluginCI\Command\PHPDocCommand;
 use MoodlePluginCI\Command\PHPLintCommand;
 use MoodlePluginCI\Command\PHPUnitCommand;
+use MoodlePluginCI\Command\ReadinessCommand;
 use MoodlePluginCI\Command\SavePointsCommand;
 use MoodlePluginCI\Command\SelfUpdateCommand;
 use MoodlePluginCI\Command\ValidateCommand;
@@ -94,6 +95,7 @@ $application->add(new ParallelCommand());
 $application->add(new PHPDocCommand());
 $application->add(new PHPLintCommand());
 $application->add(new PHPUnitCommand());
+$application->add(new ReadinessCommand());
 $application->add(new SavePointsCommand());
 $application->add(new ValidateCommand());
 

@@ -25,6 +25,7 @@ title: Moodle Plugin CI Commands
 * [`phplint`](#phplint)
 * [`phpmd`](#phpmd)
 * [`phpunit`](#phpunit)
+* [`readiness`](#readiness)
 * [`savepoints`](#savepoints)
 * [`validate`](#validate)
 
@@ -2214,6 +2215,99 @@ Treat skipped tests as failures
 #### `--fail-on-warning`
 
 Treat tests with warnings as failures
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--help|-h`
+
+Display help for the given command. When no command is given display help for the list command
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--quiet|-q`
+
+Do not output any message
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--verbose|-v|-vv|-vvv`
+
+Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--version|-V`
+
+Display this application version
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--ansi|--no-ansi`
+
+Force (or disable --no-ansi) ANSI output
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: yes
+* Default: `NULL`
+
+#### `--no-interaction|-n`
+
+Do not ask any interactive question
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+`readiness`
+-----------
+
+Check a plugin is ready for publishing (licence file, file headers)
+
+### Usage
+
+* `readiness [--strict] [--] <plugin>`
+
+Check a plugin is ready for publishing (licence file, file headers)
+
+### Arguments
+
+#### `plugin`
+
+Path to the plugin
+
+* Is required: yes
+* Is array: no
+* Default: `NULL`
+
+### Options
+
+#### `--strict`
+
+Fail on warnings too (missing file headers)
 
 * Accept value: no
 * Is value required: no

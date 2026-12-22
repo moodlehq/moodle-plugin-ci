@@ -9,6 +9,9 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
 ## [Unreleased]
+### Added
+- New optional `readiness` command with mechanical checks for publishing a plugin: a licence file (`LICENSE`, `LICENSE.md`, `LICENSE.txt` or `COPYING`) in the plugin root, and a file header ("This file is part of", `@copyright` or `@license`) in every PHP file. A missing licence file fails the command; missing headers only warn, unless `--strict` is used. It is not part of the default workflow files.
+
 ### Fixed
 - Fixed `phpcs`, `phpcbf` and `phpdoc` commands failing on plugins with many files, because the list of files was longer than the command line allows. `phpcs` and `phpcbf` now read the files from a file list, and `phpdoc` checks them in batches.
 - Fixed `phpdoc` command leaving `local_moodlecheck` installed in Moodle when the check could not run.
