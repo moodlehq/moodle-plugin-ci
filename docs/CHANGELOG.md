@@ -12,6 +12,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 ### Fixed
 - Fixed `phpcs`, `phpcbf` and `phpdoc` commands failing on plugins with many files, because the list of files was longer than the command line allows. `phpcs` and `phpcbf` now read the files from a file list, and `phpdoc` checks them in batches.
 - Fixed `phpdoc` command leaving `local_moodlecheck` installed in Moodle when the check could not run.
+### Added
+- Add a `jest` command to run the plugin's Jest tests.
+- The `grunt` command now checks ESM sources with new `xo` and `esm` tasks: XO lint, `tsc` type-checking, and an up-to-date ESM build check. Missing tooling on older Moodle branches is silent; use `-v` to show the skipped check.
 
 ## [4.5.13] - 2026-11-23
 ### Fixed

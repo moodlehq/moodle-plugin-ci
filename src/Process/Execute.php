@@ -93,7 +93,7 @@ class Execute
         if (getenv('RUNTIME_NVM_BIN')) {
             // Concatenate RUNTIME_NVM_BIN with PATH, so the correct version of
             // npm binary is used within process.
-            $env = ['PATH' => (getenv('RUNTIME_NVM_BIN') ?: '') . ':' . (getenv('PATH') ?: '')];
+            $env = array_merge($process->getEnv(), ['PATH' => (getenv('RUNTIME_NVM_BIN') ?: '') . ':' . (getenv('PATH') ?: '')]);
             $process->setEnv($env);
         }
 
@@ -198,6 +198,25 @@ class Execute
         $this->setNodeEnv($process)->run(function (string $type, string $buffer) {
             $this->output->write($buffer);
         });
+
+        return $process;
+    }
+
+    /**
+     * Run a process without streaming its output, so the caller can decide
+     * what (if anything) to display.
+     *
+     * @param Process $process An instance of Process
+     *
+     * @return Process
+     */
+    public function capture(Process $process): Process
+    {
+        if ($this->output->isVeryVerbose()) {
+            $this->output->writeln(sprintf('<bg=blue;fg=white;> RUN </> <fg=blue>%s</>', $process->getCommandLine()));
+        }
+        $this->setNodeEnv($process);
+        $process->run();
 
         return $process;
     }

@@ -60,6 +60,15 @@ class ExecuteTest extends \PHPUnit\Framework\TestCase
         $this->assertMatchesRegularExpression('/^HOME=/m', $process->getOutput());
     }
 
+    public function testSetNodeEnvPreservesProcessEnvironment(): void
+    {
+        $execute = new Execute();
+        $process = new Process(['env'], null, ['PWD' => '/test/moodle']);
+        $execute->setNodeEnv($process);
+        $this->assertSame('/test/moodle', $process->getEnv()['PWD']);
+        $this->assertArrayHasKey('PATH', $process->getEnv());
+    }
+
     public function testRun(): void
     {
         $execute = new Execute();
@@ -140,6 +149,18 @@ class ExecuteTest extends \PHPUnit\Framework\TestCase
         $execute                   = new Execute();
         $execute->parallelWaitTime = 1;
         $execute->mustRunAll($processes);
+    }
+
+    public function testCapture(): void
+    {
+        $output  = new BufferedOutput();
+        $execute = new Execute($output);
+        $process = $execute->capture(new Process(['env']));
+
+        $this->assertTrue($process->isSuccessful());
+        // The output is captured, not streamed.
+        $this->assertSame('', $output->fetch());
+        $this->assertMatchesRegularExpression('/^PATH=\/test\/bin:/m', $process->getOutput());
     }
 
     public function testPassThrough(): void

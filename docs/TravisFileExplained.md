@@ -153,7 +153,11 @@ script:
 # specific tasks by passing them as options,
 # EG: moodle-plugin-ci grunt -t task1 -t task2
 # To fail on eslint warnings use --max-lint-warnings 0
+# It also lints and builds the plugin's ESM sources (xo and esm tasks)
+# and checks the build output is up to date, when the plugin has any.
   - moodle-plugin-ci grunt
+# Run this plugin's ESM Jest tests, if present.
+  - moodle-plugin-ci jest
 # This step runs the PHPUnit tests of your plugin.  If your plugin has
 # PHPUnit tests, then it is highly recommended that you keep this step.
   - moodle-plugin-ci phpunit

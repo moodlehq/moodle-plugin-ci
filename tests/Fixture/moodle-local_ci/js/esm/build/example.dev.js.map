@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "sources": ["../src/example.ts"],
+  "sourceRoot": "../../../../../../sources/public/local/ci/js/esm/build",
+  "sourcesContent": ["export const add = (left: number, right: number): number => left + right;\n"],
+  "mappings": ";;AAAO,MAAM,MAAM,wBAAC,MAAc,UAA0B,OAAO,OAAhD;",
+  "names": []
+}
