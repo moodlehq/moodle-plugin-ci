@@ -53,6 +53,12 @@ This step runs Moodle PHPDoc checker on your plugin. To fail on warnings use `--
 This step runs some light validation on the plugin file structure
 and code.  Validation can be plugin specific.
 
+**moodle-plugin-ci readiness** (optional)
+
+This step checks that your plugin is ready for publishing: it has a licence
+file in its root and every PHP file has a file header.  Missing headers are
+warnings, use `--strict` to fail on them too.
+
 **moodle-plugin-ci savepoints**
 
 This step validates your plugin's upgrade steps.
